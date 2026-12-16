@@ -56,6 +56,12 @@ int main(){
   { uint16_t h2; std::memcpy(&h2,(std::byte*)b+2,2); CHECK((h2 & 0xD000u)==0xC000u); }
   CHECK(thumb_branch_addend(b)==0xF00u);
 
+  // Thumb B.W (THM_JUMP24) to a Thumb function: S has the Thumb bit set
+  { const uint16_t hw[2] = {0xF000u, 0x9000u}; std::memcpy(b, hw, 4); }
+  CHECK(apply((uint8_t)elf::rel_type::THM_JUMP24,b,{0x1001,0,0x100,isa::thumb})==error::OK);
+  CHECK(thumb_branch_addend(b)==0xF00u);
+  { uint16_t h2; std::memcpy(&h2,(std::byte*)b+2,2); CHECK((h2 & 0xD000u)==0x9000u); }
+
   // Thumb MOVW/MOVT
   put16(0xF240); put16(0x0000);
   CHECK(apply((uint8_t)elf::rel_type::THM_MOVW_ABS_NC,b,{0x1234,0,0,isa::thumb})==error::OK);

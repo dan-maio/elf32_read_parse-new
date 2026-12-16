@@ -297,8 +297,11 @@ inline error apply(std::uint8_t type, std::byte* p, const context& c) noexcept {
                                   blx ? 1u : 0u);
     }
     case rt::THM_JUMP24:
-        if (c.S & 1u) return error::RELOC_INTERWORK;
-        return thumb_write_branch(p, static_cast<std::int32_t>(c.S + c.A - c.P), 2u);
+        // A Thumb B.W to a Thumb function: S has the Thumb bit set (S | T),
+        // the normal case (a tail call), not an interworking one. Only an
+        // ARM target would need a veneer, and an even S cannot tell an ARM
+        // function from a section symbol, so it is written as before.
+        return thumb_write_branch(p, static_cast<std::int32_t>((c.S & ~1u) + c.A - c.P), 2u);
 
     case rt::THM_MOVW_ABS_NC:
         thumb_set_movw_imm16(p, c.S + c.A);
